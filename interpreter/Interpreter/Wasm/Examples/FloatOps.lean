@@ -8,15 +8,9 @@ public meta import Interpreter.Wasm.SmallStep
 
 /-! ## Example: floating-point operations
 
-End-to-end checks that the interpreter executes `f32`/`f64` instructions
-faithfully: arithmetic, comparison, square root, min, the integer↔float
-conversions, a bitwise `reinterpret`, and a `f64` memory round-trip. Each
-function builds its operands from constants, so the results are concrete and
-checkable by `native_decide` (which runs the native float operations the
-semantics delegate to).
-
-Expected values are written as `Float`/`Float32` literals decoded to bits via
-`toBits`, so each theorem reads as the IEEE arithmetic it stands for. -/
+Most examples compare the interpreter's results with the bits of
+`Float` or `Float32` literals.  The width conversions use explicit bit
+patterns so the kernel can check both sides of each equality. -/
 
 namespace Wasm
 open SmallStep
@@ -80,8 +74,15 @@ def floatConfig (index : Nat) : Config Unit :=
       { runtime := { instances := #[{ module := floatModule, host := {} }], entry := ⟨0⟩ }
         wasm := floatModule.initialStore } }
 
-/-- Proof-visible trace for the conversion round trip.  Unlike the executable
-regression theorem below, this result does not use native evaluation. -/
+theorem promote_least_subnormal :
+    f64PromoteF32 0x00000001 = 0x36a0000000000000 := by decide +kernel
+
+/-- The midpoint between the largest subnormal and the smallest normal
+rounds to the even significand. -/
+theorem demote_normal_boundary :
+    f32DemoteF64 0x380fffffdfffffff = 0x007fffff ∧
+    f32DemoteF64 0x380fffffe0000000 = 0x00800000 := by decide +kernel
+
 theorem conv_roundtrip_steps :
     Steps (floatConfig 5)
       [(.instruction (.const 7)), (.instruction .f64ConvertI32S),

@@ -13,14 +13,9 @@ faithful representation: it preserves NaN payloads and the sign of zero,
 leaves `Value`'s derived `DecidableEq`/`BEq` intact, and matches the
 bit-level style the integer instructions already use.
 
-Binary32 arithmetic, square root, comparisons, selection, sign operations,
-integral rounding, and integer conversions use the pure integer implementation
-in `Interpreter.Wasm.IEEE32`.  Binary64 scalar arithmetic, square root,
-comparisons, selection, sign operations, and integral rounding likewise use
-`Interpreter.Wasm.IEEE64`.  The remaining f64 conversion operations retain
-Lean's native `Float` implementation.  Numeric results funnel through the
-`f32Canon` / `f64Canon` seam, whose bit-level classifiers map a NaN result to
-the canonical quiet NaN.
+Scalar arithmetic and conversions use the integer operations in
+`Interpreter.Wasm.IEEE32` and `Interpreter.Wasm.IEEE64`.  Numeric operations
+return a canonical quiet NaN for a NaN result.
 
 `abs`, `neg` and `copysign` are bit operations exactly as the spec defines
 them: they act on the sign bit alone and never canonicalize. -/
@@ -133,8 +128,19 @@ def f64ConvertI64U (a : UInt64) : UInt64 := IEEE64.convertI64U a
 
 /-! ### float ↔ float -/
 
-def f64PromoteF32 (a : UInt32) : UInt64 := f64Canon (Float32.ofBits a).toFloat.toBits
-def f32DemoteF64  (a : UInt64) : UInt32 := f32Canon (Float.ofBits a).toFloat32.toBits
+/-- Binary32 magnitudes count units of `2^-149`.  Binary64 counts units of
+`2^-1074`, so each binary32 unit represents `2^(1074 - 149)` binary64 units. -/
+def f64PromoteF32 (a : UInt32) : UInt64 :=
+  if IEEE32.isNaN a then IEEE64.canonicalNaN
+  else if IEEE32.isInfinite a then IEEE64.infinity (IEEE32.sign a)
+  else IEEE64.roundScaledMagnitude (IEEE32.sign a) (IEEE32.scaledMagnitude a * 2 ^ (1074 - 149))
+
+/-- Retain the fractional units until rounding to binary32, including
+when the result is subnormal. -/
+def f32DemoteF64 (a : UInt64) : UInt32 :=
+  if IEEE64.isNaN a then IEEE32.canonicalNaN
+  else if IEEE64.isInfinite a then IEEE32.infinity (IEEE64.sign a)
+  else IEEE32.roundDyadicMagnitude (IEEE64.sign a) (IEEE64.scaledMagnitude a) (1074 - 149)
 
 /-! ### float → integer (trapping)
 
