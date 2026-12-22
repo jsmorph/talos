@@ -33,13 +33,14 @@ abbrev shiftMask : UInt32 := 63
 as a Rust `u32`. -/
 abbrev shiftAmountFrag : Program := [.const shiftMask, .and, .extendUI32]
 
-/-- The mask-and-extend prefix normalises the shift count to `b % 64`. This is
-the only `bv_decide` for `u64` shifts; it speaks of the shift *amount* only (not
-the shift direction), so it is proven here once and reused by every shift
-(`shl`, `shr`, and any future shift-like op). -/
+/-- Both shifts use the low six bits of the shift count. -/
 theorem shiftAmount_norm (b : UInt32) :
     UInt64.ofNat (shiftMask &&& b).toNat % 64 = b.toUInt64 % 64 := by
-  simp; bv_decide
+  apply UInt64.toNat_inj.mp
+  simp [UInt32.toNat_and]
+  rw [Nat.and_comm, show 63 = 2 ^ 6 - 1 by rfl,
+    Nat.and_two_pow_sub_one_eq_mod]
+  exact Nat.mod_mod _ _
 
 end U64
 

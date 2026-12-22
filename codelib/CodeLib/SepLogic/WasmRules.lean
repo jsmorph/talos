@@ -593,14 +593,8 @@ private theorem read32_bytes {m : Mem} {addr value : UInt32}
     m.bytes (addr.toNat + 2) = u32Byte value 2 ∧
     m.bytes (addr.toNat + 3) = u32Byte value 3 := by
   subst value
-  refine ⟨?_, ?_, ?_, ?_⟩
-  all_goals
-    apply UInt8.toBitVec_inj.mp
-    apply BitVec.eq_of_getLsbD_eq
-    intro i hi
-    simp (disch := omega) [Mem.read32, u32Byte, BitVec.shiftLeft_eq',
-      BitVec.ushiftRight_eq', BitVec.getLsbD_of_ge]
-  all_goals grind only
+  exact u32Byte_pack (m.bytes addr.toNat) (m.bytes (addr.toNat + 1))
+    (m.bytes (addr.toNat + 2)) (m.bytes (addr.toNat + 3))
 
 theorem Mem.read32_byte0 {m : Mem} {addr value : UInt32}
     (hread : m.read32 addr = value) :

@@ -1232,6 +1232,20 @@ theorem u32Byte_reassemble (v : UInt32) :
   simp [BitVec.shiftLeft_eq', BitVec.ushiftRight_eq']
   grind only
 
+omit inst in
+theorem u32Byte_pack (b₀ b₁ b₂ b₃ : UInt8) :
+    let v := b₀.toUInt32 ||| (b₁.toUInt32 <<< 8) ||| (b₂.toUInt32 <<< 16) |||
+      (b₃.toUInt32 <<< 24)
+    b₀ = u32Byte v 0 ∧ b₁ = u32Byte v 1 ∧ b₂ = u32Byte v 2 ∧ b₃ = u32Byte v 3 := by
+  refine ⟨?_, ?_, ?_, ?_⟩
+  all_goals
+    apply UInt8.toBitVec_inj.mp
+    apply BitVec.eq_of_getLsbD_eq
+    intro i hi
+    simp (disch := omega) [u32Byte, BitVec.shiftLeft_eq', BitVec.ushiftRight_eq',
+      BitVec.getLsbD_of_ge]
+  all_goals grind only
+
 -- Multi-byte: u32 as 4 consecutive owned bytes (little-endian)
 def pointsTo_u32 (memId : Nat) (addr : UInt32) (v : UInt32) : IProp (WasmHeapGF α) :=
   iprop%
@@ -1245,6 +1259,29 @@ theorem pointsTo_u32_eq (memId : Nat) (addr v : UInt32) :
         (⟨memId, addr + 2⟩ ↦w u32Byte v 2) ∗
         (⟨memId, addr + 3⟩ ↦w u32Byte v 3)) :=
   .rfl
+
+theorem pointsTo_u32_pair_as_u64 (memId : Nat) (addr lo hi : UInt32) :
+    iprop(pointsTo_u32 (α := α) memId addr lo ∗ pointsTo_u32 memId (addr + 4) hi) ⊣⊢
+      pointsTo_u64 memId addr (lo.toUInt64 ||| (hi.toUInt64 <<< 32)) := by
+  let word := lo.toUInt64 ||| (hi.toUInt64 <<< 32)
+  have bytes :
+      u64Byte word 0 = u32Byte lo 0 ∧ u64Byte word 1 = u32Byte lo 1 ∧
+      u64Byte word 2 = u32Byte lo 2 ∧ u64Byte word 3 = u32Byte lo 3 ∧
+      u64Byte word 4 = u32Byte hi 0 ∧ u64Byte word 5 = u32Byte hi 1 ∧
+      u64Byte word 6 = u32Byte hi 2 ∧ u64Byte word 7 = u32Byte hi 3 := by
+    refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+    all_goals
+      apply UInt8.toBitVec_inj.mp
+      apply BitVec.eq_of_getLsbD_eq
+      intro i h
+      simp (disch := omega) [word, u64Byte, u32Byte, BitVec.shiftLeft_eq',
+        BitVec.ushiftRight_eq', BitVec.getLsbD_of_ge]
+    all_goals grind only
+  obtain ⟨b0, b1, b2, b3, b4, b5, b6, b7⟩ := bytes
+  change _ ⊣⊢ pointsTo_u64 memId addr word
+  simp only [pointsTo_u32, pointsTo_u64, b0, b1, b2, b3, b4, b5, b6, b7,
+    UInt32.add_assoc, (BI.sep_assoc (PROP := IProp (WasmHeapGF α))).to_eq]
+  exact .rfl
 
 instance instTimelessPointsToU32 (memId : Nat) (addr v : UInt32) :
     BI.Timeless (pointsTo_u32 memId addr v) := by

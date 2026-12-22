@@ -1,7 +1,6 @@
 module
 
 public import Interpreter.Wasm
-public import Std.Tactic.BVDecide
 
 @[expose] public section
 
@@ -47,24 +46,31 @@ namespace Wasm
 returns the stored value. -/
 @[simp] theorem Mem.read32_write32_same (m : Mem) (a v : UInt32) :
     (m.write32 a v).read32 a = v := by
-  simp only [Mem.read32, Mem.write32]
-  have e1 : a.toNat + 1 ≠ a.toNat := by omega
-  have e2 : a.toNat + 2 ≠ a.toNat := by omega
-  have e3 : a.toNat + 3 ≠ a.toNat := by omega
-  have e21 : a.toNat + 2 ≠ a.toNat + 1 := by omega
-  have e31 : a.toNat + 3 ≠ a.toNat + 1 := by omega
-  have e32 : a.toNat + 3 ≠ a.toNat + 2 := by omega
-  simp only [e1, e2, e3, e21, e31, e32, ↓reduceIte]
-  bv_decide
+  simp only [Mem.read32, Mem.write32, Nat.add_eq_left, OfNat.ofNat_ne_zero,
+    Nat.succ_ne_self, ↓reduceIte, Nat.reduceEqDiff]
+  simp only [UInt32.toUInt8_and, show (255 : UInt32).toUInt8 = -1 by rfl, UInt8.and_neg_one]
+  apply UInt32.toBitVec_inj.mp
+  simp only [UInt32.toBitVec_or, UInt32.toBitVec_shiftLeft, UInt32.toBitVec_shiftRight,
+    UInt8.toBitVec_toUInt32, UInt32.toBitVec_toUInt8]
+  apply BitVec.eq_of_getLsbD_eq
+  intro i hi
+  simp [BitVec.shiftLeft_eq', BitVec.ushiftRight_eq']
+  grind only
 
 /-- Reading a 64-bit word back from the address it was just written to
 returns the stored value. -/
 @[simp] theorem Mem.read64_write64_same (m : Mem) (a : UInt32) (v : UInt64) :
     (m.write64 a v).read64 a = v := by
-  simp only [Mem.read64, Mem.write64]
-  simp only [Nat.add_eq_left, OfNat.ofNat_ne_zero, Nat.succ_ne_self, ↓reduceIte,
-             Nat.reduceEqDiff]
-  bv_decide
+  simp only [Mem.read64, Mem.write64, Nat.add_eq_left, OfNat.ofNat_ne_zero,
+    Nat.succ_ne_self, ↓reduceIte, Nat.reduceEqDiff]
+  simp only [UInt64.toUInt8_and, show (255 : UInt64).toUInt8 = -1 by rfl, UInt8.and_neg_one]
+  apply UInt64.toBitVec_inj.mp
+  simp only [UInt64.toBitVec_or, UInt64.toBitVec_shiftLeft, UInt64.toBitVec_shiftRight,
+    UInt8.toBitVec_toUInt64, UInt64.toBitVec_toUInt8]
+  apply BitVec.eq_of_getLsbD_eq
+  intro i hi
+  simp [BitVec.shiftLeft_eq', BitVec.ushiftRight_eq']
+  grind only
 
 /-! ## Byte-level write footprints
 
