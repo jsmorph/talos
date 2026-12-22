@@ -1139,7 +1139,13 @@ theorem u64Byte_reassemble (v : UInt64) :
       ((u64Byte v 6).toUInt64 <<< 48) |||
       ((u64Byte v 7).toUInt64 <<< 56) = v := by
   unfold u64Byte
-  bv_decide
+  apply UInt64.toBitVec_inj.mp
+  simp only [UInt64.toBitVec_or, UInt64.toBitVec_shiftLeft, UInt64.toBitVec_shiftRight,
+    UInt8.toBitVec_toUInt64, UInt64.toBitVec_toUInt8]
+  apply BitVec.eq_of_getLsbD_eq
+  intro i hi
+  simp [BitVec.shiftLeft_eq', BitVec.ushiftRight_eq']
+  grind only
 
 -- Multi-byte: u64 as 8 consecutive owned bytes (little-endian)
 def pointsTo_u64 (memId : Nat) (addr : UInt32) (v : UInt64) : IProp (WasmHeapGF α) :=
@@ -1218,7 +1224,13 @@ theorem u32Byte_reassemble (v : UInt32) :
       ((u32Byte v 2).toUInt32 <<< 16) |||
       ((u32Byte v 3).toUInt32 <<< 24) = v := by
   unfold u32Byte
-  bv_decide
+  apply UInt32.toBitVec_inj.mp
+  simp only [UInt32.toBitVec_or, UInt32.toBitVec_shiftLeft, UInt32.toBitVec_shiftRight,
+    UInt8.toBitVec_toUInt32, UInt32.toBitVec_toUInt8]
+  apply BitVec.eq_of_getLsbD_eq
+  intro i hi
+  simp [BitVec.shiftLeft_eq', BitVec.ushiftRight_eq']
+  grind only
 
 -- Multi-byte: u32 as 4 consecutive owned bytes (little-endian)
 def pointsTo_u32 (memId : Nat) (addr : UInt32) (v : UInt32) : IProp (WasmHeapGF α) :=

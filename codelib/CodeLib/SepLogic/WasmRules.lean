@@ -586,52 +586,47 @@ def store32Heap (σ : WasmHeapMap (Option UInt8)) (memId : Nat) (addr value : UI
       ⟨memId, addr + 2⟩ (some (u32Byte value 2)))
     ⟨memId, addr + 3⟩ (some (u32Byte value 3))
 
+private theorem read32_bytes {m : Mem} {addr value : UInt32}
+    (hread : m.read32 addr = value) :
+    m.bytes addr.toNat = u32Byte value 0 ∧
+    m.bytes (addr.toNat + 1) = u32Byte value 1 ∧
+    m.bytes (addr.toNat + 2) = u32Byte value 2 ∧
+    m.bytes (addr.toNat + 3) = u32Byte value 3 := by
+  subst value
+  refine ⟨?_, ?_, ?_, ?_⟩
+  all_goals
+    apply UInt8.toBitVec_inj.mp
+    apply BitVec.eq_of_getLsbD_eq
+    intro i hi
+    simp (disch := omega) [Mem.read32, u32Byte, BitVec.shiftLeft_eq',
+      BitVec.ushiftRight_eq', BitVec.getLsbD_of_ge]
+  all_goals grind only
+
 theorem Mem.read32_byte0 {m : Mem} {addr value : UInt32}
     (hread : m.read32 addr = value) :
-    m.read8 addr = u32Byte value 0 := by
-  have hlow (b0 b1 b2 b3 : UInt8) :
-      (b0.toUInt32 ||| (b1.toUInt32 <<< 8) ||| (b2.toUInt32 <<< 16) |||
-        (b3.toUInt32 <<< 24)).toUInt8 = b0 := by bv_decide
-  have h := congrArg UInt32.toUInt8 hread
-  unfold Mem.read32 at h
-  rw [hlow] at h
-  simpa [Mem.read8, u32Byte] using h
+    m.read8 addr = u32Byte value 0 :=
+  (read32_bytes hread).1
 
 theorem Mem.read32_byte1 {m : Mem} {addr value : UInt32}
     (hread : m.read32 addr = value)
     (h1 : (addr + 1).toNat = addr.toNat + 1) :
     m.read8 (addr + 1) = u32Byte value 1 := by
-  have hbyte (b0 b1 b2 b3 : UInt8) :
-      ((b0.toUInt32 ||| (b1.toUInt32 <<< 8) ||| (b2.toUInt32 <<< 16) |||
-        (b3.toUInt32 <<< 24)) >>> 8).toUInt8 = b1 := by bv_decide
-  have h := congrArg (fun word : UInt32 => (word >>> 8).toUInt8) hread
-  unfold Mem.read32 at h
-  rw [hbyte] at h
-  simpa [Mem.read8, u32Byte, h1] using h
+  rw [Mem.read8, h1]
+  exact (read32_bytes hread).2.1
 
 theorem Mem.read32_byte2 {m : Mem} {addr value : UInt32}
     (hread : m.read32 addr = value)
     (h2 : (addr + 2).toNat = addr.toNat + 2) :
     m.read8 (addr + 2) = u32Byte value 2 := by
-  have hbyte (b0 b1 b2 b3 : UInt8) :
-      ((b0.toUInt32 ||| (b1.toUInt32 <<< 8) ||| (b2.toUInt32 <<< 16) |||
-        (b3.toUInt32 <<< 24)) >>> 16).toUInt8 = b2 := by bv_decide
-  have h := congrArg (fun word : UInt32 => (word >>> 16).toUInt8) hread
-  unfold Mem.read32 at h
-  rw [hbyte] at h
-  simpa [Mem.read8, u32Byte, h2] using h
+  rw [Mem.read8, h2]
+  exact (read32_bytes hread).2.2.1
 
 theorem Mem.read32_byte3 {m : Mem} {addr value : UInt32}
     (hread : m.read32 addr = value)
     (h3 : (addr + 3).toNat = addr.toNat + 3) :
     m.read8 (addr + 3) = u32Byte value 3 := by
-  have hbyte (b0 b1 b2 b3 : UInt8) :
-      ((b0.toUInt32 ||| (b1.toUInt32 <<< 8) ||| (b2.toUInt32 <<< 16) |||
-        (b3.toUInt32 <<< 24)) >>> 24).toUInt8 = b3 := by bv_decide
-  have h := congrArg (fun word : UInt32 => (word >>> 24).toUInt8) hread
-  unfold Mem.read32 at h
-  rw [hbyte] at h
-  simpa [Mem.read8, u32Byte, h3] using h
+  rw [Mem.read8, h3]
+  exact (read32_bytes hread).2.2.2
 
 theorem Mem.write32_eq_self {m : Mem} {addr value : UInt32}
     (hread : m.read32 addr = value)
