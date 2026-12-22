@@ -66,17 +66,13 @@ theorem stronglyNormalizing_adequate_outcome
   have hnotStuck := had.adequate_not_stuck
     [finalExpr] finalStore finalExpr rfl hirisReach (by simp)
   rcases hnotStuck with hvalue | hreducible
-  · cases hval :
-      @toVal (Expr α) ObservableOutcome outcomeToVal finalExpr with
-    | none =>
-      simp [hval] at hvalue
-    | some outcome =>
-      have hexpr : finalExpr = outcome.toExpr :=
-        (@ToVal.coe_of_toVal_eq_some (Expr α) ObservableOutcome
-          outcomeToVal finalExpr outcome hval).symm
-      subst finalExpr
-      exact ⟨trace, outcome, finalStore, hsteps,
-        had.adequate_result [] finalStore outcome hirisReach⟩
+  · obtain ⟨outcome, hval⟩ := Option.isSome_iff_exists.mp hvalue
+    have hexpr : finalExpr = outcome.toExpr :=
+      (@ToVal.coe_of_toVal_eq_some (Expr α) ObservableOutcome
+        outcomeToVal finalExpr outcome hval).symm
+    subst finalExpr
+    exact ⟨trace, outcome, finalStore, hsteps,
+      had.adequate_result [] finalStore outcome hirisReach⟩
   · obtain ⟨κ, nextExpr, nextStore, forks, hprim⟩ := hreducible
     exact False.elim
       (hirred (nextExpr, nextStore) ⟨κ, forks, hprim⟩)

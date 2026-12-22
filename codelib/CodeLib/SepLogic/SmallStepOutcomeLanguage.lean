@@ -62,7 +62,7 @@ scoped instance (priority := high) instTerminalView :
 
 scoped instance (priority := high) instLanguage :
     Language (Expr α) (MachineStore α) StepKind ObservableOutcome :=
-  outcomeLanguage
+  TerminalView.canonicalLanguage
 
 /-- Outcome-valued Iris adapter over the same Wasm ghost state. -/
 scoped instance (priority := high) instIrisGS [WasmSmallStepGS hlc α] :
