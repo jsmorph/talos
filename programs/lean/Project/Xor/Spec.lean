@@ -1,11 +1,9 @@
 import Project.Xor.Program
+import Project.ExactKernel
 import Interpreter.Wasm.Host.Universal
 
 /-!
 # Specification for `xor`
-
-The public contract supplies exactly two bytes through `stdio.read` and
-requires the export to write their one-byte XOR through `stdio.write`.
 -/
 
 namespace Project.Xor.Spec
@@ -26,10 +24,23 @@ theorem universal_env_satisfies :
 def RunsBytes (input output : List UInt8) : Prop :=
   Universal.RunsBytes «module» "xor" input output
 
-/-- For every pair of bytes, running the program with exactly those two input
-bytes terminates with their XOR as the singleton output. -/
+/-- Input and output under the universal host.
+
+Informal spec:
+With exactly two input bytes, the export terminates and its output
+consists of their bitwise XOR. -/
 @[spec_of "rust-exported" "xor::xor"]
 def XorSpec : Prop :=
   ∀ first second : UInt8, RunsBytes [first, second] [first ^^^ second]
+
+@[proves Project.Xor.Spec.XorSpec]
+theorem proves : XorSpec := by
+  intro first second
+  refine ⟨_, rfl, SmallStep.runSteps_result_terminates (fuel := 121) ?_⟩
+  have xor : [(second.toUInt32 ^^^ first.toUInt32).toUInt8] = [first ^^^ second] := by
+    simp [UInt8.xor_comm]
+  exact_kernel And.intro (Eq.refl ([] : List Value)) xor
+
+#print axioms proves
 
 end Project.Xor.Spec
