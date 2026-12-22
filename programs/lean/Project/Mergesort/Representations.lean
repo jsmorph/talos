@@ -84,8 +84,9 @@ theorem encodeWord_decodeWord_of_length
   rcases bytes with _ | ⟨b3, bytes⟩
   · simp at hlength
   rcases bytes with _ | ⟨extra, bytes⟩
-  · simp [Spec.encodeWord, Spec.decodeWord]
-    bv_decide
+  · obtain ⟨h0, h1, h2, h3⟩ := u32Byte_pack b0 b1 b2 b3
+    rw [encodeWord_eq_u32Bytes]
+    simp only [Spec.decodeWord, ← h0, ← h1, ← h2, ← h3]
   · simp at hlength
 
 /-- Deterministic word view of an arbitrary complete four-byte-chunk list.
@@ -2391,8 +2392,7 @@ theorem VecU8_as_headerBytes_storage {host : Type} [WasmHeapGS host]
     VecU8 heapId header capacity ptr initialized ⊣⊢
       iprop(ByteSlice header (vecHeaderBytes capacity ptr initialized) ∗
         VecStorage heapId capacity ptr initialized) := by
-  have haddress : (header + 4) + 4 = header + 8 := by
-    bv_decide
+  have haddress : (header + 4) + 4 = header + 8 := UInt32.add_assoc header 4 4
   constructor
   · iintro Hvec
     isimp only [VecU8, RawVecHeader] at Hvec

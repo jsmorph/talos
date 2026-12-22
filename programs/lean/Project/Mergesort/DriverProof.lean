@@ -29,58 +29,6 @@ private def func3InitializedLocals : Locals :=
       [.i32 driverBase, .i32 0, .i32 4, .i32 0, .i32 0, .i32 0,
         .i32 0, .i32 0, .i32 0, .i32 0, .i32 0] }
 
-/-- Two adjacent little-endian 32-bit cells are the corresponding 64-bit
-cell.  The generated prologue uses a single `i64.store` for the capacity and
-pointer fields, while the authoritative Vec representation exposes them as
-two `i32` cells. -/
-private theorem pointsTo_u32_pair_as_u64
-    [WasmHeapGS Universal.State]
-    (ptr lo hi : UInt32) :
-    iprop(pointsTo_u32 0 ptr lo ∗ pointsTo_u32 0 (ptr + 4) hi) ⊣⊢
-      pointsTo_u64 0 ptr
-        (lo.toUInt64 ||| (hi.toUInt64 <<< 32)) := by
-  let combined : UInt64 := lo.toUInt64 ||| (hi.toUInt64 <<< 32)
-  have h0 : u64Byte combined 0 = u32Byte lo 0 := by
-    simp [combined, u64Byte, u32Byte]
-    bv_decide
-  have h1 : u64Byte combined 1 = u32Byte lo 1 := by
-    simp [combined, u64Byte, u32Byte]
-    bv_decide
-  have h2 : u64Byte combined 2 = u32Byte lo 2 := by
-    simp [combined, u64Byte, u32Byte]
-    bv_decide
-  have h3 : u64Byte combined 3 = u32Byte lo 3 := by
-    simp [combined, u64Byte, u32Byte]
-    bv_decide
-  have h4 : u64Byte combined 4 = u32Byte hi 0 := by
-    simp [combined, u64Byte, u32Byte]
-    bv_decide
-  have h5 : u64Byte combined 5 = u32Byte hi 1 := by
-    simp [combined, u64Byte, u32Byte]
-    bv_decide
-  have h6 : u64Byte combined 6 = u32Byte hi 2 := by
-    simp [combined, u64Byte, u32Byte]
-    bv_decide
-  have h7 : u64Byte combined 7 = u32Byte hi 3 := by
-    simp [combined, u64Byte, u32Byte]
-    bv_decide
-  change iprop(pointsTo_u32 0 ptr lo ∗ pointsTo_u32 0 (ptr + 4) hi) ⊣⊢
-    pointsTo_u64 0 ptr combined
-  unfold pointsTo_u32 pointsTo_u64
-  rw [h0, h1, h2, h3, h4, h5, h6, h7]
-  rw [show ptr + 4 + 1 = ptr + 5 by bv_decide]
-  rw [show ptr + 4 + 2 = ptr + 6 by bv_decide]
-  rw [show ptr + 4 + 3 = ptr + 7 by bv_decide]
-  constructor
-  · iintro H
-    icases H with ⟨Hlo, Hhi⟩
-    icases Hlo with ⟨H0, H1, H2, H3⟩
-    icases Hhi with ⟨H4, H5, H6, H7⟩
-    iframe
-  · iintro H
-    icases H with ⟨H0, H1, H2, H3, H4, H5, H6, H7⟩
-    iframe
-
 /-- The offset-zero form of `twp_store64`, stated without the syntactic
 `address + 0` in its owned cell. -/
 private theorem twp_store64_zero
@@ -5790,8 +5738,8 @@ theorem twp_func3_initialize
       pointsTo_u32 0 (driverBase + 8) oldLength $$ [HoldLength]
   · rw [← show driverBase + 4 + 4 = driverBase + 8 by decide]
     iexact HoldLength
-  ihave HoldPair := (pointsTo_u32_pair_as_u64
-      driverBase oldCapacity oldPointer).mp $$ [HoldCapacity HoldPointer]
+  ihave HoldPair := (pointsTo_u32_pair_as_u64 (α := Universal.State)
+      0 driverBase oldCapacity oldPointer).mp $$ [HoldCapacity HoldPointer]
   · iframe
   isimp only [StackPointer] at Hsp
   simp only [Project.Mergesort.func3]
@@ -5839,7 +5787,7 @@ theorem twp_func3_initialize
   ihave HpairWords :
       iprop(pointsTo_u32 0 driverBase 0 ∗
         pointsTo_u32 0 (driverBase + 4) 1) $$ [Hpair]
-  · iapply (pointsTo_u32_pair_as_u64 driverBase 0 1).mpr
+  · iapply (pointsTo_u32_pair_as_u64 (α := Universal.State) 0 driverBase 0 1).mpr
     rw [show (0 : UInt32).toUInt64 ||| ((1 : UInt32).toUInt64 <<< 32) =
       (4294967296 : UInt64) by decide]
     iexact Hpair

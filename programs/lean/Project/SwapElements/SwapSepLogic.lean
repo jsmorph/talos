@@ -3020,7 +3020,7 @@ theorem func3Heap_agrees (ptr len : UInt32) :
     funext id; by_cases h0 : id = 0
     · simp [h0, storeResolve, func3Config]
     · simp [h0, storeResolve, func3Config,
-        show («module».initialStore : Store Unit).extraMems = [] from by native_decide]
+        show («module».initialStore : Store Unit).extraMems = [] from rfl]
   rw [← hresolveEq]
   exact h
 
@@ -3042,7 +3042,7 @@ theorem func3Heap_inBounds (ptr len : UInt32) :
     funext id; by_cases h0 : id = 0
     · simp [h0, storeResolve, func3Config]
     · simp [h0, storeResolve, func3Config,
-        show («module».initialStore : Store Unit).extraMems = [] from by native_decide]
+        show («module».initialStore : Store Unit).extraMems = [] from rfl]
   rw [← hresolveEq]
   exact h
 
@@ -3151,7 +3151,7 @@ theorem func4ExampleHeap_agrees :
     funext id; by_cases h0 : id = 0
     · simp [h0, storeResolve, func4ExampleConfig, func4ExampleMem]
     · simp [h0, storeResolve, func4ExampleConfig,
-        show («module».initialStore : Store Unit).extraMems = [] from by native_decide]
+        show («module».initialStore : Store Unit).extraMems = [] from rfl]
   rw [← hresolveEq]
   exact h
 
@@ -3187,7 +3187,7 @@ theorem func4ExampleHeap_inBounds :
     funext id; by_cases h0 : id = 0
     · simp [h0, storeResolve, func4ExampleConfig, func4ExampleMem]
     · simp [h0, storeResolve, func4ExampleConfig,
-        show («module».initialStore : Store Unit).extraMems = [] from by native_decide]
+        show («module».initialStore : Store Unit).extraMems = [] from rfl]
   rw [← hresolveEq]
   exact h
 
@@ -3352,7 +3352,7 @@ theorem func4Example_terminates :
     Wasm.SmallStep.TerminatesWith func4ExampleConfig
       (fun values _store => values = []) := by
   apply Wasm.SmallStep.runSteps_values_terminates (fuel := 200)
-  native_decide
+  decide +kernel
 
 def func4AliasHeap : WasmHeapMap (Option UInt8) :=
   store64Heap
@@ -3400,7 +3400,7 @@ theorem func4AliasHeap_agrees :
     funext id; by_cases h0 : id = 0
     · simp [h0, storeResolve, func4AliasConfig, func4AliasMem]
     · simp [h0, storeResolve, func4AliasConfig,
-        show («module».initialStore : Store Unit).extraMems = [] from by native_decide]
+        show («module».initialStore : Store Unit).extraMems = [] from rfl]
   rw [← hresolveEq]
   exact h
 
@@ -3431,7 +3431,7 @@ theorem func4AliasHeap_inBounds :
     funext id; by_cases h0 : id = 0
     · simp [h0, storeResolve, func4AliasConfig, func4AliasMem]
     · simp [h0, storeResolve, func4AliasConfig,
-        show («module».initialStore : Store Unit).extraMems = [] from by native_decide]
+        show («module».initialStore : Store Unit).extraMems = [] from rfl]
   rw [← hresolveEq]
   exact h
 
@@ -3557,7 +3557,7 @@ theorem func4Alias_terminates :
     Wasm.SmallStep.TerminatesWith func4AliasConfig
       (fun values _store => values = []) := by
   apply Wasm.SmallStep.runSteps_values_terminates (fuel := 200)
-  native_decide
+  decide +kernel
 
 /-! ## Closed equal-index example -/
 
@@ -3596,7 +3596,7 @@ theorem func0AliasHeap_agrees :
     funext id; by_cases h0 : id = 0
     · simp [h0, storeResolve, func0AliasConfig]
     · simp [h0, storeResolve, func0AliasConfig,
-        show («module».initialStore : Store Unit).extraMems = [] from by native_decide]
+        show («module».initialStore : Store Unit).extraMems = [] from rfl]
   rw [← hresolveEq]
   exact h
 
@@ -3619,7 +3619,7 @@ theorem func0AliasHeap_inBounds :
     funext id; by_cases h0 : id = 0
     · simp [h0, storeResolve, func0AliasConfig]
     · simp [h0, storeResolve, func0AliasConfig,
-        show («module».initialStore : Store Unit).extraMems = [] from by native_decide]
+        show («module».initialStore : Store Unit).extraMems = [] from rfl]
   rw [← hresolveEq]
   exact h
 

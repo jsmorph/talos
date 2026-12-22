@@ -1,7 +1,6 @@
 import Project.Mergesort.Program
 import Interpreter.Wasm.Host.Universal
 import CodeLib.WordCodec
-import Std.Tactic.BVDecide
 
 /-!
 # Specification for `mergesort`
@@ -22,12 +21,11 @@ open Wasm
 
 /-- The generated module imports standard I/O plus the allocator-private,
 terminal OOM notification. -/
-theorem module_imports : «module».imports = StdIO.imports ++ OOM.imports := by
-  native_decide
+theorem module_imports : «module».imports = StdIO.imports ++ OOM.imports := rfl
 
 /-- Every import of the generated module is implemented by the universal host. -/
 theorem universal_host_covers : Universal.covers «module» = true := by
-  native_decide
+  decide +kernel
 
 /-- The name-keyed universal environment satisfies the matching relational
 host contract regardless of generated import indices. -/

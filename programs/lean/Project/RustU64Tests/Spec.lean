@@ -407,13 +407,12 @@ theorem not_twice_correct : NotTwiceSpec := by
   inext
   iapply SmallStep.wp_xorI64
   inext
-  rw [show a ^^^ (18446744073709551615 : UInt64) = ~~~a by bv_decide]
+  rw [xor_max_u64]
   iapply SmallStep.wp_constI64
   inext
   iapply SmallStep.wp_xorI64
   inext
-  rw [show (~~~a) ^^^ (18446744073709551615 : UInt64) = ~~~(~~~a) by
-    bv_decide]
+  rw [xor_max_u64]
   iapply SmallStep.wp_returnFromFunction
   inext
   iapply wp_value'
@@ -437,7 +436,7 @@ theorem not_then_xor_correct : NotThenXorSpec := by
   inext
   iapply SmallStep.wp_xorI64
   inext
-  rw [show a ^^^ (18446744073709551615 : UInt64) = ~~~a by bv_decide]
+  rw [xor_max_u64]
   iapply SmallStep.wp_localGet rfl
   inext
   iapply SmallStep.wp_xorI64

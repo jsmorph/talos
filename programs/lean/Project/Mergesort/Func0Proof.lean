@@ -125,7 +125,7 @@ private theorem ByteSlice_twelve_storeFocus
   have hsecondNowrap : (ptr + 4).toNat + 4 < UInt32.size := by
     rw [hptr4Nat]
     omega
-  have hptr8 : (ptr + 4) + 4 = ptr + 8 := by bv_decide
+  have hptr8 : (ptr + 4) + 4 = ptr + 8 := UInt32.add_assoc ptr 4 4
   have hthirdNowrap : (ptr + 8).toNat + 4 < UInt32.size := by
     have hptr8Nat : (ptr + 8).toNat = ptr.toNat + 8 := by
       simpa using byteOffset_toNat ptr 8 (by omega)
@@ -683,7 +683,7 @@ theorem func0_correct_of [WasmSmallStepGS hlc Universal.State]
       iapply twp_localGet rfl
       iapply twp_localGet rfl
       iapply twp_mul
-      rw [show oldCapacity * (1 : UInt32) = oldCapacity by bv_decide]
+      rw [UInt32.mul_one oldCapacity]
       iapply twp_localGet rfl
       iapply twp_localGet rfl
       have Hrealloc : Func8Spec (hlc := hlc) := hfunc8

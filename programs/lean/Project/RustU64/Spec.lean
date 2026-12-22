@@ -52,7 +52,7 @@ theorem abs_diff_correct : AbsDiffSpec := by
   intro a b
   apply absDiff_smallStep_partiallyMeets_of_store
   · rfl
-  · native_decide
+  · decide +kernel
 
 @[spec_of "rust-exported" "rust_u64::add"]
 def AddSpec : Prop :=
@@ -285,8 +285,7 @@ theorem not_correct : NotSpec := by
   inext
   iapply SmallStep.wp_xorI64
   inext
-  rw [show a ^^^ (18446744073709551615 : UInt64) = ~~~a by
-    bv_decide]
+  rw [xor_max_u64]
   iapply SmallStep.wp_returnFromFunction
   inext
   iapply wp_value'

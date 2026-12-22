@@ -54,7 +54,7 @@ private theorem forallUInt32Aux_iff (p : UInt32 → Bool) (n : Nat) :
       have hval := hall (UInt32.ofNat n) hlt
       simp [hf] at hval
 
-/-- `native_decide` can decide `∀ x : UInt32, P x` via a 4B-iteration countdown. -/
+/-- Decide a predicate on all 32-bit words by counting down from `UInt32.size`. -/
 private instance decidableForallUInt32 {P : UInt32 → Prop} [DecidablePred P] :
     Decidable (∀ x : UInt32, P x) :=
   let p := fun x => decide (P x)
@@ -82,8 +82,7 @@ private theorem i32TruncSatF32S_nan {x : UInt32}
   simp [i32TruncSatF32S_expand, Wasm.IEEE32.truncSatI32S, h]
 
 /-- `2^31` as a `Float32` bit pattern is `0x4F000000 = 1325400064`. When
-`f ≥ 2^31`, `floor f ≥ 2^31 > 2147483647`, so `satI32S` saturates to `MAX`.
-Checked for all 2^32 bit patterns by native evaluation. -/
+`f ≥ 2^31`, `floor f ≥ 2^31 > 2147483647`, so `satI32S` saturates to `MAX`. -/
 private theorem i32TruncSatF32S_large_pos {x : UInt32}
     (hnan : f32Ne x x = false)
     (hge : f32Ge x 1325400064 = true) :
@@ -91,8 +90,7 @@ private theorem i32TruncSatF32S_large_pos {x : UInt32}
   IEEE32Exec.i32TruncSatF32S_large_pos hnan hge
 
 /-- `-2^31` as a `Float32` bit pattern is `0xCF000000 = 3472883712`. When
-`f < -2^31`, `ceil f ≤ -2^31 ≤ -2147483648`, so `satI32S` saturates to `MIN`.
-Checked for all 2^32 bit patterns by native evaluation. -/
+`f < -2^31`, `ceil f ≤ -2^31 ≤ -2147483648`, so `satI32S` saturates to `MIN`. -/
 private theorem i32TruncSatF32S_large_neg {x : UInt32}
     (hnan : f32Ne x x = false)
     (hlt : f32Lt x 3472883712 = true) :

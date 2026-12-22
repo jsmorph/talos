@@ -271,7 +271,7 @@ theorem func1Heap_agrees :
     funext id; by_cases h0 : id = 0
     · simp [h0, storeResolve, func1Config]
     · simp [h0, storeResolve, func1Config,
-        show («module».initialStore : Store Unit).extraMems = [] from by native_decide]
+        show («module».initialStore : Store Unit).extraMems = [] from rfl]
   rw [← hresolveEq]
   exact h
 
@@ -288,7 +288,7 @@ theorem func1Heap_inBounds :
     funext id; by_cases h0 : id = 0
     · simp [h0, storeResolve, func1Config]
     · simp [h0, storeResolve, func1Config,
-        show («module».initialStore : Store Unit).extraMems = [] from by native_decide]
+        show («module».initialStore : Store Unit).extraMems = [] from rfl]
   rw [← hresolveEq]
   exact h
 
@@ -508,7 +508,7 @@ theorem func3Heap_agrees :
     funext id; by_cases h0 : id = 0
     · simp [h0, storeResolve, func3Config]
     · simp [h0, storeResolve, func3Config,
-        show («module».initialStore : Store Unit).extraMems = [] from by native_decide]
+        show («module».initialStore : Store Unit).extraMems = [] from rfl]
   exact hresolveEq ▸ h
 
 theorem func3Heap_inBounds :
@@ -525,7 +525,7 @@ theorem func3Heap_inBounds :
     funext id; by_cases h0 : id = 0
     · simp [h0, storeResolve, func3Config]
     · simp [h0, storeResolve, func3Config,
-        show («module».initialStore : Store Unit).extraMems = [] from by native_decide]
+        show («module».initialStore : Store Unit).extraMems = [] from rfl]
   exact hresolveEq ▸ h
 
 theorem func3Heap_pointsTo [WasmHeapGS Unit] :
@@ -894,7 +894,7 @@ theorem exportHeap_agrees :
     funext id; by_cases h0 : id = 0
     · simp [h0, storeResolve, func1Config]
     · simp [h0, storeResolve, func1Config,
-        show («module».initialStore : Store Unit).extraMems = [] from by native_decide]
+        show («module».initialStore : Store Unit).extraMems = [] from rfl]
   rw [← hresolveEq]
   exact h
 
@@ -918,7 +918,7 @@ theorem exportHeap_inBounds :
     funext id; by_cases h0 : id = 0
     · simp [h0, storeResolve, func1Config]
     · simp [h0, storeResolve, func1Config,
-        show («module».initialStore : Store Unit).extraMems = [] from by native_decide]
+        show («module».initialStore : Store Unit).extraMems = [] from rfl]
   rw [← hresolveEq]
   exact h
 
@@ -947,62 +947,12 @@ def packUpper32 (upper : UInt32) : UInt64 :=
 theorem innerScratch_split_zero [WasmHeapGS Unit] :
     pointsTo_u64 0 1048552 0 ⊢
       pointsTo_u32 0 1048552 0 ∗ pointsTo_u32 0 1048556 0 := by
-  have h0 : u64Byte 0 0 = u32Byte 0 0 := rfl
-  have h1 : u64Byte 0 1 = u32Byte 0 1 := rfl
-  have h2 : u64Byte 0 2 = u32Byte 0 2 := rfl
-  have h3 : u64Byte 0 3 = u32Byte 0 3 := rfl
-  have h4 : u64Byte 0 4 = u32Byte 0 0 := rfl
-  have h5 : u64Byte 0 5 = u32Byte 0 1 := rfl
-  have h6 : u64Byte 0 6 = u32Byte 0 2 := rfl
-  have h7 : u64Byte 0 7 = u32Byte 0 3 := rfl
-  unfold pointsTo_u64 pointsTo_u32
-  rw [h0, h1, h2, h3, h4, h5, h6, h7]
-  rw [show (1048552 : UInt32) + 4 = 1048556 by decide,
-    show (1048552 : UInt32) + 5 = 1048556 + 1 by decide,
-    show (1048552 : UInt32) + 6 = 1048556 + 2 by decide,
-    show (1048552 : UInt32) + 7 = 1048556 + 3 by decide]
-  iintro Hbytes
-  icases Hbytes with ⟨H0, H1, H2, H3, H4, H5, H6, H7⟩
-  iframe
+  exact (pointsTo_u32_pair_as_u64 (α := Unit) 0 1048552 0 0).mpr
 
 theorem innerScratch_merge_upper [WasmHeapGS Unit] (upper : UInt32) :
     pointsTo_u32 0 1048552 0 ∗ pointsTo_u32 0 1048556 upper ⊢
       pointsTo_u64 0 1048552 (packUpper32 upper) := by
-  have h0 : u64Byte (packUpper32 upper) 0 = u32Byte 0 0 := by
-    unfold packUpper32 u64Byte u32Byte
-    bv_decide
-  have h1 : u64Byte (packUpper32 upper) 1 = u32Byte 0 1 := by
-    unfold packUpper32 u64Byte u32Byte
-    bv_decide
-  have h2 : u64Byte (packUpper32 upper) 2 = u32Byte 0 2 := by
-    unfold packUpper32 u64Byte u32Byte
-    bv_decide
-  have h3 : u64Byte (packUpper32 upper) 3 = u32Byte 0 3 := by
-    unfold packUpper32 u64Byte u32Byte
-    bv_decide
-  have h4 : u64Byte (packUpper32 upper) 4 = u32Byte upper 0 := by
-    unfold packUpper32 u64Byte u32Byte
-    bv_decide
-  have h5 : u64Byte (packUpper32 upper) 5 = u32Byte upper 1 := by
-    unfold packUpper32 u64Byte u32Byte
-    bv_decide
-  have h6 : u64Byte (packUpper32 upper) 6 = u32Byte upper 2 := by
-    unfold packUpper32 u64Byte u32Byte
-    bv_decide
-  have h7 : u64Byte (packUpper32 upper) 7 = u32Byte upper 3 := by
-    unfold packUpper32 u64Byte u32Byte
-    bv_decide
-  unfold pointsTo_u64 pointsTo_u32
-  rw [h0, h1, h2, h3, h4, h5, h6, h7]
-  rw [show (1048552 : UInt32) + 4 = 1048556 by decide,
-    show (1048552 : UInt32) + 5 = 1048556 + 1 by decide,
-    show (1048552 : UInt32) + 6 = 1048556 + 2 by decide,
-    show (1048552 : UInt32) + 7 = 1048556 + 3 by decide]
-  iintro Hbytes
-  icases Hbytes with ⟨Hlow, Hhigh⟩
-  icases Hlow with ⟨H0, H1, H2, H3⟩
-  icases Hhigh with ⟨H4, H5, H6, H7⟩
-  iframe
+  simpa [packUpper32] using (pointsTo_u32_pair_as_u64 (α := Unit) 0 1048552 0 upper).mp
 
 /-- `func1` under an export's already-lowered stack pointer. The upper half of
 the owned `u64` scratch range is exposed as the `u32` word at `1048556`. -/

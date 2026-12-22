@@ -64,7 +64,7 @@ theorem roundHeap_agrees :
     funext id; by_cases h0 : id = 0
     · simp [h0, storeResolve, checkRoundConfig]
     · simp [h0, storeResolve, checkRoundConfig,
-        show («module».initialStore : Store Unit).extraMems = [] from by native_decide]
+        show («module».initialStore : Store Unit).extraMems = [] from rfl]
   rw [← hresolveEq]
   exact h
 
@@ -91,7 +91,7 @@ theorem roundHeap_inBounds :
     funext id; by_cases h0 : id = 0
     · simp [h0, storeResolve, checkRoundConfig]
     · simp [h0, storeResolve, checkRoundConfig,
-        show («module».initialStore : Store Unit).extraMems = [] from by native_decide]
+        show («module».initialStore : Store Unit).extraMems = [] from rfl]
   rw [← hresolveEq]
   exact h
 
