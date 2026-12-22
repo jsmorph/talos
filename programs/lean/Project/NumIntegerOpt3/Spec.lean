@@ -989,9 +989,9 @@ theorem gcdLoop_terminates
     (hxyne : x ≠ y) :
     SmallStep.TerminatesWith (gcdLoopConfig x y shared)
       (fun _ _ => True) := by
-  induction hmeasure : x.toNat + y.toNat using Nat.strong_induction_on
+  induction hmeasure : x.toNat + y.toNat using Nat.strongRecOn
       generalizing x y with
-  | h n ih =>
+  | ind n ih =>
     subst n
     by_cases hgt : y < x
     · let x' :=

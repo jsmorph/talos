@@ -475,7 +475,7 @@ theorem func9_correct [WasmSmallStepGS hlc Universal.State] :
           simpa only [if_neg hzero, heapBase] using
             congrArg Value.i32 hfrontierWord.symm)
   iapply twp_add
-  rw [show (4294967295 : UInt32) + 4 = 3 by decide, hsumWord]
+  rw [hsumWord]
   iapply twp_localTee rfl
   simp only [List.length]
   iapply twp_localGet rfl

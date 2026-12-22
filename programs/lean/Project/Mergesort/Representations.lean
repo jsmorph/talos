@@ -1082,7 +1082,6 @@ theorem allocatorRequiredPages_toNat (finish : UInt32)
     show (16 : UInt32).toNat % 32 = 16 by decide,
     Nat.shiftRight_eq_div_pow]
   norm_num
-  rw [show (65535 : UInt32).toNat = 65535 by decide]
   norm_num at hsum
   rw [Nat.mod_eq_of_lt hsum]
 
@@ -1104,22 +1103,8 @@ used for ceiling division cannot wrap. -/
 theorem allocatorRequiredPages_le_signedLimit (finish : UInt32)
     (hfinish : finish.toNat < 2147483648) :
     (allocatorRequiredPages finish).toNat ≤ 32768 := by
-  have hsum : finish.toNat + 65535 < 2 ^ 32 := by omega
-  have hquot :
-      (finish.toNat + 65535) / 65536 < 32769 := by
-    rw [Nat.div_lt_iff_lt_mul (by norm_num : 0 < 65536)]
-    omega
-  have hquotle :
-      (finish.toNat + 65535) / 65536 ≤ 32768 := by omega
-  unfold allocatorRequiredPages
-  rw [UInt32.toNat_shiftRight,
-    show (16 : UInt32).toNat % 32 = 16 by decide,
-    Nat.shiftRight_eq_div_pow]
-  norm_num
-  rw [show (65535 : UInt32).toNat = 65535 by decide]
-  norm_num at hsum
-  rw [Nat.mod_eq_of_lt hsum]
-  exact hquotle
+  rw [allocatorRequiredPages_toNat finish hfinish]
+  omega
 
 /-- At a cap large enough for the target, growing by the exact difference
 returns the old page count and installs the target page count. -/
@@ -1160,10 +1145,9 @@ theorem allocatorMemoryGrow_succeeds (memory : Mem) (finish : UInt32)
         UInt32.ofNat memory.pages).toNat =
       (allocatorRequiredPages finish).toNat - memory.pages := by
     rw [UInt32.toNat_sub_of_le _ _ hleWords, hpagesWord]
-  unfold Mem.grow
-  simp only [hdelta, Nat.add_sub_of_le (Nat.le_of_lt hneed)]
-  norm_num [Module.memoryHardCap]
-  omega
+  have hcap : (allocatorRequiredPages finish).toNat ≤ Module.memoryHardCap :=
+    Nat.le_trans htarget (by decide)
+  simp only [Mem.grow, hdelta, Nat.add_sub_of_le hneed.le, ite_eq_left hcap]
 
 /-- The frozen module declares no maximum, so its declaration-level cap is
 the interpreter's i32 hard cap. -/
@@ -3320,9 +3304,9 @@ theorem GeometricVecFacts.reserveSuccess
         norm_num [selectedCapacity]
       · omega
       · rw [hnewPtrNat]
-        norm_num [vectorBlockBase]
+        rfl
       · rw [hfinish]
-        norm_num [selectedCapacity, vectorBlockBase]
+        rfl
       · rw [hreserveHistory, hnewPtrBase]
         norm_num [selectedCapacity]
         rfl
@@ -3384,7 +3368,8 @@ theorem GeometricVecFacts.reserveSuccess
       have heq : exponent = 29 := by omega
       rw [hnewPtrNat, hfrontierNext, hselected] at hendSigned
       subst exponent
-      norm_num [vectorBlockBase, heapBase, UInt32.toNat] at hendSigned
+      revert hendSigned
+      decide
     right
     right
     refine ⟨exponent + 1, by omega, hexponentNextUpper, ?_, ?_, ?_,

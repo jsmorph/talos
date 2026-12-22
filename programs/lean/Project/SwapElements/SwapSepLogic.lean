@@ -1221,7 +1221,7 @@ theorem func0_happy_context_smallStep_wp
   iapply Wasm.SmallStep.wp_const
   inext
   iapply Wasm.SmallStep.wp_call «module» 1 func1Def
-    (by simp [«module»]) (by simp [«module»]) $$ Hruntime
+    (Nat.not_lt_zero _) rfl $$ Hruntime
   inext
   iintro Hruntime
   simp only [func1Def, Function.toLocals, Function.numParams,
@@ -1279,7 +1279,7 @@ theorem func0_alias_context_smallStep_wp
   iapply Wasm.SmallStep.wp_const
   inext
   iapply Wasm.SmallStep.wp_call «module» 1 func1Def
-    (by simp [«module»]) (by simp [«module»]) $$ Hruntime
+    (Nat.not_lt_zero _) rfl $$ Hruntime
   inext
   iintro Hruntime
   simp only [func1Def, Function.toLocals, Function.numParams,
@@ -1531,7 +1531,7 @@ theorem func4_happy_smallStep_wp
   iapply Wasm.SmallStep.wp_localGet rfl
   inext
   iapply Wasm.SmallStep.wp_call «module» 3 func3Def
-    (by simp [«module»]) (by simp [«module»]) $$ Hruntime
+    (Nat.not_lt_zero _) rfl $$ Hruntime
   inext
   iintro Hruntime
   simp [func3Def, Function.toLocals, Function.numParams]
@@ -1580,7 +1580,7 @@ theorem func4_happy_smallStep_wp
     iapply Wasm.SmallStep.wp_localGet rfl
     inext
     iapply Wasm.SmallStep.wp_call «module» 0 func0Def
-      (by simp [«module»]) (by simp [«module»]) $$ Hruntime
+      (Nat.not_lt_zero _) rfl $$ Hruntime
     inext
     iintro Hruntime
     simp [func0Def, Function.toLocals, Function.numParams]
@@ -1685,7 +1685,7 @@ theorem func4_alias_smallStep_wp
   iapply Wasm.SmallStep.wp_localGet rfl
   inext
   iapply Wasm.SmallStep.wp_call «module» 3 func3Def
-    (by simp [«module»]) (by simp [«module»]) $$ Hruntime
+    (Nat.not_lt_zero _) rfl $$ Hruntime
   inext
   iintro Hruntime
   simp [func3Def, Function.toLocals, Function.numParams]
@@ -1733,7 +1733,7 @@ theorem func4_alias_smallStep_wp
     iapply Wasm.SmallStep.wp_localGet rfl
     inext
     iapply Wasm.SmallStep.wp_call «module» 0 func0Def
-      (by simp [«module»]) (by simp [«module»]) $$ Hruntime
+      (Nat.not_lt_zero _) rfl $$ Hruntime
     inext
     iintro Hruntime
     simp [func0Def, Function.toLocals, Function.numParams]
@@ -2128,7 +2128,7 @@ theorem twp_func0_happy_context_smallStep_wp
   iapply Wasm.SmallStep.twp_localGet rfl
   iapply Wasm.SmallStep.twp_const
   iapply Wasm.SmallStep.twp_call «module» 1 func1Def
-    (by simp [«module»]) (by simp [«module»]) $$ Hruntime
+    (Nat.not_lt_zero _) rfl $$ Hruntime
   iintro Hruntime
   simp only [func1Def, Function.toLocals, Function.numParams,
     List.length_cons, List.length_nil, Nat.reduceAdd, List.take, List.drop,
@@ -2178,7 +2178,7 @@ theorem twp_func0_alias_context_smallStep_wp
   iapply Wasm.SmallStep.twp_localGet rfl
   iapply Wasm.SmallStep.twp_const
   iapply Wasm.SmallStep.twp_call «module» 1 func1Def
-    (by simp [«module»]) (by simp [«module»]) $$ Hruntime
+    (Nat.not_lt_zero _) rfl $$ Hruntime
   iintro Hruntime
   simp only [func1Def, Function.toLocals, Function.numParams,
     List.length_cons, List.length_nil, Nat.reduceAdd, List.take, List.drop,
@@ -2391,7 +2391,7 @@ theorem twp_func4_happy_smallStep_wp
   iapply Wasm.SmallStep.twp_localGet rfl
   iapply Wasm.SmallStep.twp_localGet rfl
   iapply Wasm.SmallStep.twp_call «module» 3 func3Def
-    (by simp [«module»]) (by simp [«module»]) $$ Hruntime
+    (Nat.not_lt_zero _) rfl $$ Hruntime
   iintro Hruntime
   simp [func3Def, Function.toLocals, Function.numParams]
   iapply twp_func3_context_smallStep_wp
@@ -2428,7 +2428,7 @@ theorem twp_func4_happy_smallStep_wp
     iapply Wasm.SmallStep.twp_localGet rfl
     iapply Wasm.SmallStep.twp_localGet rfl
     iapply Wasm.SmallStep.twp_call «module» 0 func0Def
-      (by simp [«module»]) (by simp [«module»]) $$ Hruntime
+      (Nat.not_lt_zero _) rfl $$ Hruntime
     iintro Hruntime
     simp [func0Def, Function.toLocals, Function.numParams]
     iapply twp_func0_happy_context_smallStep_wp
@@ -2505,7 +2505,7 @@ theorem twp_func4_alias_smallStep_wp
   iapply Wasm.SmallStep.twp_localGet rfl
   iapply Wasm.SmallStep.twp_localGet rfl
   iapply Wasm.SmallStep.twp_call «module» 3 func3Def
-    (by simp [«module»]) (by simp [«module»]) $$ Hruntime
+    (Nat.not_lt_zero _) rfl $$ Hruntime
   iintro Hruntime
   simp [func3Def, Function.toLocals, Function.numParams]
   iapply twp_func3_context_smallStep_wp
@@ -2541,7 +2541,7 @@ theorem twp_func4_alias_smallStep_wp
     iapply Wasm.SmallStep.twp_localGet rfl
     iapply Wasm.SmallStep.twp_localGet rfl
     iapply Wasm.SmallStep.twp_call «module» 0 func0Def
-      (by simp [«module»]) (by simp [«module»]) $$ Hruntime
+      (Nat.not_lt_zero _) rfl $$ Hruntime
     iintro Hruntime
     simp [func0Def, Function.toLocals, Function.numParams]
     iapply twp_func0_alias_context_smallStep_wp

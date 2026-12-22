@@ -174,7 +174,7 @@ theorem func0Heap_agrees :
     funext id; by_cases h0 : id = 0
     · simp [h0, storeResolve, func0Config]
     · simp [h0, storeResolve, func0Config,
-        show («module».initialStore : Store Unit).extraMems = [] from by native_decide]
+        show («module».initialStore : Store Unit).extraMems = [] from rfl]
   rw [← hresolveEq]
   exact h
 
@@ -191,7 +191,7 @@ theorem func0Heap_inBounds :
     funext id; by_cases h0 : id = 0
     · simp [h0, storeResolve, func0Config]
     · simp [h0, storeResolve, func0Config,
-        show («module».initialStore : Store Unit).extraMems = [] from by native_decide]
+        show («module».initialStore : Store Unit).extraMems = [] from rfl]
   rw [← hresolveEq]
   exact h
 
@@ -850,7 +850,7 @@ theorem twp_check
   iapply twp_block
   iapply twp_localGet rfl
   iapply twp_call «module» 0 func0Def
-    (by simp [«module»]) (by simp [«module»]) $$ Hruntime
+    (Nat.not_lt_zero _) rfl $$ Hruntime
   iintro Hruntime
   simp [func0Def, Function.toLocals, Function.numParams, ValueType.zero]
   iapply twp_func0_body_to_ret
@@ -861,7 +861,7 @@ theorem twp_check
       iintro Hruntime
       iapply twp_localGet rfl
       iapply twp_call «module» 1 func1Def
-        (by simp [«module»]) (by simp [«module»]) $$ Hruntime
+        (Nat.not_lt_zero _) rfl $$ Hruntime
       iintro Hruntime
       simp [func1Def, Function.toLocals, Function.numParams]
       iapply twp_func1_body x _
@@ -922,7 +922,7 @@ theorem check_smallStep (x : UInt32) :
     iapply wp_localGet rfl
     inext
     iapply wp_call «module» 0 func0Def
-      (by simp [«module»]) (by simp [«module»]) $$ Hruntime
+      (Nat.not_lt_zero _) rfl $$ Hruntime
     inext
     iintro Hruntime
     simp [func0Def, Function.toLocals, Function.numParams, ValueType.zero]
@@ -936,7 +936,7 @@ theorem check_smallStep (x : UInt32) :
         iapply wp_localGet rfl
         inext
         iapply wp_call «module» 1 func1Def
-          (by simp [«module»]) (by simp [«module»]) $$ Hruntime
+          (Nat.not_lt_zero _) rfl $$ Hruntime
         inext
         iintro Hruntime
         simp [func1Def, Function.toLocals, Function.numParams]
