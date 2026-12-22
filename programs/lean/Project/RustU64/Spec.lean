@@ -1,4 +1,6 @@
 import Project.RustU64.Program
+import CodeLib.RustStd.U64.AbsDiff
+import CodeLib.RustStd.U64.Not
 
 /-!
 # `rust_u64` per-crate specs (abs_diff + operators add .. shr)

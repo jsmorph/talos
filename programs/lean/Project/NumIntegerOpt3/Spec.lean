@@ -1,4 +1,7 @@
 import Project.NumIntegerOpt3.Program
+import CodeLib.Entry
+import CodeLib.SepLogic.SmallStepAdequacy
+import CodeLib.UInt64
 
 namespace Project.NumIntegerOpt3.Spec
 

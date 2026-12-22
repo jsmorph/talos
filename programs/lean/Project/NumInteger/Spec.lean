@@ -1,4 +1,7 @@
 import Project.NumInteger.Program
+import CodeLib.RustStd.Frame
+import CodeLib.SepLogic.SmallStepAdequacy
+import CodeLib.UInt64
 
 /-!
 # Specification for `gcd_u64`

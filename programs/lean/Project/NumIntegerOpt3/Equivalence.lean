@@ -1,5 +1,6 @@
 import Project.NumInteger.Spec           -- opt-level 0 build: func2Config, func2_terminatesWith
 import Project.NumIntegerOpt3.Spec        -- opt-level 3 build: gcdConfig, mod3_gcd_smallStep_total
+import CodeLib.Equivalence
 
 /-!
 # Equivalence of the two `gcd_u64` builds (`opt-level = 0` vs `opt-level = 3`)

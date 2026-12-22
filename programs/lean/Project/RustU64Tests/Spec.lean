@@ -1,4 +1,6 @@
 import Project.RustU64Tests.Program
+import CodeLib.RustStd.U64.Not
+import CodeLib.SepLogic.SmallStepAdequacy
 
 /-!
 # Reuse tests for the `CodeLib/RustStd/U64` corpus

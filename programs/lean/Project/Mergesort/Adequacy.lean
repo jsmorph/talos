@@ -1,5 +1,6 @@
 import Project.Mergesort.Contracts
 import CodeLib.SepLogic.SmallStepOutcomeAdequacy
+import CodeLib.SepLogic.SmallStepOutcomeExample
 
 set_option maxRecDepth 8388608
 set_option maxHeartbeats 0

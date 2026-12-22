@@ -3027,7 +3027,7 @@ theorem bulk4_signedMask_eq (count : Nat)
   rw [UInt32.toNat_ofNat_of_lt' hbulkBound]
   apply Nat.eq_of_testBit_eq
   intro i
-  rw [Nat.testBit_land]
+  rw [Nat.testBit_and]
   have hbulk :
       (4 * (count / 4)).testBit i =
         (decide (2 ≤ i) && count.testBit i) := by
@@ -3050,11 +3050,11 @@ theorem bulk4_signedMask_eq (count : Nat)
           have hnlt : count < 2 ^ i := by
             norm_num at hp
             omega
-          have hfalse := Nat.testBit_eq_false_of_lt hnlt
+          have hfalse := Nat.testBit_lt_two_pow hnlt
           rw [hnbit] at hfalse
           contradiction
         have h3 : (3 : Nat).testBit i = false := by
-          apply Nat.testBit_eq_false_of_lt
+          apply Nat.testBit_lt_two_pow
           have hp : 2 ^ 2 ≤ 2 ^ i :=
             Nat.pow_le_pow_right (by decide) hi2
           norm_num at hp ⊢

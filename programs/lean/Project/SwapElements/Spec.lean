@@ -1,6 +1,7 @@
 import Project.SwapElements.Address
 import Interpreter.Wasm.Wp.Call
 import Interpreter.Wasm.Wp.Tactic
+import CodeLib.Entry
 
 /-!
 # Specification and proof for `swap_elements`

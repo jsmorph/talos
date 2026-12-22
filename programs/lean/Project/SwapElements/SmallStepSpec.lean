@@ -58,7 +58,7 @@ def SwapElementsDistinctSpec : Prop :=
           store.wasm.mem.read64 ((i <<< (3 % 32)) + ptr) = oldB ∧
           store.wasm.mem.read64 ((j <<< (3 % 32)) + ptr) = oldA)
 
-@[proves SwapElementsDistinctSpec]
+@[proves Project.SwapElements.SmallStepSpec.SwapElementsDistinctSpec]
 theorem swap_elements_distinct_correct : SwapElementsDistinctSpec := by
   intro wasm ptr len i j oldSpillPtr oldSpillLen oldScratch oldA oldB
     σ globalσ hi hj hroomI hroomJ hagree hinBounds hglobals
@@ -100,7 +100,7 @@ def SwapElementsAliasSpec : Prop :=
         values = [] ∧
           store.wasm.mem.read64 ((i <<< (3 % 32)) + ptr) = oldValue)
 
-@[proves SwapElementsAliasSpec]
+@[proves Project.SwapElements.SmallStepSpec.SwapElementsAliasSpec]
 theorem swap_elements_alias_correct : SwapElementsAliasSpec := by
   intro wasm ptr len i oldSpillPtr oldSpillLen oldScratch oldValue
     σ globalσ hi hroom hagree hinBounds hglobals hresources hglobalOwn
@@ -147,7 +147,7 @@ def SwapElementsDistinctTerminatesSpec : Prop :=
           store.wasm.mem.read64 ((i <<< (3 % 32)) + ptr) = oldB ∧
           store.wasm.mem.read64 ((j <<< (3 % 32)) + ptr) = oldA)
 
-@[proves SwapElementsDistinctTerminatesSpec]
+@[proves Project.SwapElements.SmallStepSpec.SwapElementsDistinctTerminatesSpec]
 theorem swap_elements_distinct_terminates_correct :
     SwapElementsDistinctTerminatesSpec := by
   intro wasm ptr len i j oldSpillPtr oldSpillLen oldScratch oldA oldB
@@ -191,7 +191,7 @@ def SwapElementsAliasTerminatesSpec : Prop :=
         values = [] ∧
           store.wasm.mem.read64 ((i <<< (3 % 32)) + ptr) = oldValue)
 
-@[proves SwapElementsAliasTerminatesSpec]
+@[proves Project.SwapElements.SmallStepSpec.SwapElementsAliasTerminatesSpec]
 theorem swap_elements_alias_terminates_correct :
     SwapElementsAliasTerminatesSpec := by
   intro wasm ptr len i oldSpillPtr oldSpillLen oldScratch oldValue

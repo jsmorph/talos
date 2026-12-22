@@ -1,4 +1,5 @@
 import Project.TotalVariation.Program
+import CodeLib.RustStd.U64.AbsDiff
 
 /-!
 # `total_variation a b c = |a-b| + |b-c|`

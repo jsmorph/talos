@@ -1,4 +1,5 @@
 import Project.RustArrayTests.Program
+import CodeLib.RustStd.Array.SmallStep
 
 /-!
 # Reuse tests for the `CodeLib/RustStd/Array` corpus

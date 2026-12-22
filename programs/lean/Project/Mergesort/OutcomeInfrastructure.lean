@@ -2,6 +2,7 @@ import Project.Mergesort.WrapperProof
 import CodeLib.SepLogic.SmallStepOutcomeAdequacy
 import CodeLib.SepLogic.SmallStepOutcomeLanguage
 import CodeLib.SepLogic.SmallStepTotalLifting
+import CodeLib.SepLogic.SmallStepOutcomeExample
 
 /-!
 # Outcome infrastructure for merge-sort

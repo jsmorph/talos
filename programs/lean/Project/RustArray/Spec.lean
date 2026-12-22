@@ -1,4 +1,5 @@
 import Project.RustArray.Program
+import CodeLib.RustStd.Array.SmallStep
 
 /-!
 # Specs for the `rust_array` slice primitive corpus

@@ -1,6 +1,7 @@
 import Project.SwapElementsOpt3.Program
 import Project.SwapElements.Address
 import Project.SwapElementsOpt3.SmallStepEquivalence
+import CodeLib.Entry
 
 /-!
 # Specification and proof for `swap_elements_opt3`
@@ -118,7 +119,7 @@ def SwapElementsOpt3Spec : Prop :=
           store.wasm.mem.read64 ((i <<< (3 % 32)) + ptr) = oldB ∧
           store.wasm.mem.read64 ((j <<< (3 % 32)) + ptr) = oldA)
 
-@[proves SwapElementsOpt3Spec]
+@[proves Project.SwapElementsOpt3.Spec.SwapElementsOpt3Spec]
 theorem swap_elements_opt3_correct : SwapElementsOpt3Spec :=
   SmallStepEquivalence.opt3_func0_distinct_store_terminatesWith
 

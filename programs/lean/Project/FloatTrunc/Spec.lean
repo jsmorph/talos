@@ -1,5 +1,6 @@
 import Project.FloatTrunc.Program
 import CodeLib.IEEE32.Exec
+import CodeLib.SepLogic.SmallStepAdequacy
 
 /-!
 # Specification for `float_trunc`
